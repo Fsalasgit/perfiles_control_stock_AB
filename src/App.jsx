@@ -6,10 +6,19 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyUjOjEsMur_vjMjsSJXVJc
 function App() {
   const [items, setItems] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
+
   const [searchCode, setSearchCode] = useState('');
   const [searchItem, setSearchItem] = useState('');
   const [selectedSubcategory, setSelectedSubcategory] = useState('');
   const [onlyInStock, setOnlyInStock] = useState(false);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const [sortConfig, setSortConfig] = useState({
+    key: '',
+    direction: 'asc'
+  });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -79,14 +88,88 @@ function App() {
     });
   }, [items, searchCode, searchItem, selectedSubcategory, onlyInStock]);
 
+  const sortedItems = useMemo(() => {
+    if (!sortConfig.key) {
+      return filteredItems;
+    }
+
+    const sorted = [...filteredItems];
+
+    sorted.sort((a, b) => {
+      let valueA = a[sortConfig.key];
+      let valueB = b[sortConfig.key];
+
+      if (sortConfig.key === 'stock') {
+        valueA = Number(valueA) || 0;
+        valueB = Number(valueB) || 0;
+
+        return sortConfig.direction === 'asc'
+          ? valueA - valueB
+          : valueB - valueA;
+      }
+
+      valueA = String(valueA || '').toLowerCase();
+      valueB = String(valueB || '').toLowerCase();
+
+      const comparison = valueA.localeCompare(valueB, 'es', {
+        numeric: true,
+        sensitivity: 'base'
+      });
+
+      return sortConfig.direction === 'asc'
+        ? comparison
+        : comparison * -1;
+    });
+
+    return sorted;
+  }, [filteredItems, sortConfig]);
+
+  const handleSort = (key) => {
+    setSortConfig((currentSort) => {
+      if (currentSort.key === key) {
+        return {
+          key,
+          direction: currentSort.direction === 'asc' ? 'desc' : 'asc'
+        };
+      }
+
+      return {
+        key,
+        direction: 'asc'
+      };
+    });
+  };
+
+  const getSortIcon = (key) => {
+    if (sortConfig.key !== key) {
+      return '↕';
+    }
+
+    return sortConfig.direction === 'asc' ? '↑' : '↓';
+  };
+
   return (
     <div className="app">
       <nav className="navbar">
-        <div className="navbar-title">
-          Stock de Perfiles
+        <div className="navbar-header">
+          <div className="navbar-title">
+            Stock de Perfiles
+          </div>
+
+          <button
+            type="button"
+            className="menu-button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+            aria-expanded={menuOpen}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
 
-        <div className="filters">
+        <div className={`filters ${menuOpen ? 'filters-open' : ''}`}>
           <input
             type="text"
             placeholder="Buscar por código..."
@@ -137,22 +220,57 @@ function App() {
         {!loading && !error && (
           <>
             <div className="summary">
-              <strong>{filteredItems.length}</strong> perfiles encontrados
+              <strong>{sortedItems.length}</strong> perfiles encontrados
             </div>
 
             <div className="table-container">
               <table>
                 <thead>
                   <tr>
-                    <th>Stock</th>
-                    <th>Código</th>
-                    <th>Item</th>
-                    <th>Subcategoría</th>
+                    <th>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={() => handleSort('stock')}
+                      >
+                        Stock <span>{getSortIcon('stock')}</span>
+                      </button>
+                    </th>
+
+                    <th>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={() => handleSort('item_code')}
+                      >
+                        Código <span>{getSortIcon('item_code')}</span>
+                      </button>
+                    </th>
+
+                    <th>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={() => handleSort('item')}
+                      >
+                        Item <span>{getSortIcon('item')}</span>
+                      </button>
+                    </th>
+
+                    <th>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={() => handleSort('subcategory')}
+                      >
+                        Subcategoría <span>{getSortIcon('subcategory')}</span>
+                      </button>
+                    </th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {filteredItems.map((item, index) => (
+                  {sortedItems.map((item, index) => (
                     <tr key={`${item.item_id || item.item_code}-${index}`}>
                       <td className={Number(item.stock) <= 0 ? 'stock-zero' : 'stock'}>
                         {item.stock}
@@ -163,7 +281,7 @@ function App() {
                     </tr>
                   ))}
 
-                  {filteredItems.length === 0 && (
+                  {sortedItems.length === 0 && (
                     <tr>
                       <td colSpan="4" className="empty">
                         No se encontraron perfiles con esos filtros.
