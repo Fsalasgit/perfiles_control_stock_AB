@@ -2,6 +2,13 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -10,8 +17,12 @@ body {
 }
 
 .app {
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
 }
+
+/* NAVBAR */
 
 .navbar {
   position: sticky;
@@ -27,22 +38,53 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
+.navbar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .navbar-title {
   font-size: 20px;
   font-weight: bold;
   white-space: nowrap;
 }
 
+.menu-button {
+  display: none;
+  width: 42px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.menu-button span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: white;
+  border-radius: 999px;
+}
+
 .filters {
   display: flex;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  max-width: 700px;
+  max-width: 850px;
 }
 
 .filters input,
 .filters select {
   width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 8px;
   border: none;
@@ -54,7 +96,28 @@ body {
   outline: 2px solid #ffffff;
 }
 
+.stock-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+  font-size: 14px;
+  color: white;
+  white-space: nowrap;
+}
+
+.stock-check input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* CONTENIDO */
+
 .content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 24px;
 }
 
@@ -63,34 +126,75 @@ body {
   font-size: 16px;
 }
 
+/* TABLA */
+
 .table-container {
+  width: 100%;
+  max-width: 100%;
   background: white;
   border-radius: 12px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
 table {
   width: 100%;
-  border-collapse: collapse;
   min-width: 850px;
+  border-collapse: collapse;
 }
 
 thead {
   background: #e5eaf0;
 }
 
-th,
+th {
+  padding: 0;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  font-size: 14px;
+  font-weight: bold;
+  color: #374151;
+}
+
+.sort-button {
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.sort-button:hover {
+  background: #dbe2ea;
+}
+
+.sort-button span {
+  font-size: 13px;
+  color: #072e5b;
+}
+
 td {
   padding: 12px 14px;
   border-bottom: 1px solid #e5e7eb;
   text-align: left;
   font-size: 14px;
+  white-space: nowrap;
 }
 
-th {
-  font-weight: bold;
-  color: #374151;
+td:nth-child(3),
+th:nth-child(3) {
+  white-space: normal;
+  min-width: 320px;
 }
 
 .code {
@@ -124,38 +228,97 @@ th {
   padding: 32px;
   color: #6b7280;
 }
-.stock-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 180px;
-  font-size: 14px;
-  color: white;
-  white-space: nowrap;
-}
 
-.stock-check input {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
+/* TABLET Y TELÉFONO */
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .navbar {
+    padding: 12px 16px;
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
+  }
+
+  .navbar-header {
+    width: 100%;
+  }
+
+  .navbar-title {
+    font-size: 20px;
+  }
+
+  .menu-button {
+    display: flex;
   }
 
   .filters {
-    flex-direction: column;
+    display: none;
+    width: 100%;
     max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .filters.filters-open {
+    display: flex;
+  }
+
+  .stock-check {
+    width: 100%;
+    min-width: auto;
+    justify-content: flex-start;
   }
 
   .content {
     padding: 16px;
   }
 
-  .stock-check {
-    min-width: auto;
+  table {
+    min-width: 780px;
+  }
+}
+
+/* TELÉFONO CHICO */
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 12px;
+  }
+
+  .navbar-title {
+    font-size: 18px;
+  }
+
+  .content {
+    padding: 12px;
+  }
+
+  .summary {
+    font-size: 14px;
+  }
+
+  .table-container {
+    border-radius: 10px;
+  }
+
+  table {
+    min-width: 760px;
+  }
+
+  td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .sort-button {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  td:nth-child(3),
+  th:nth-child(3) {
+    min-width: 280px;
   }
 }
