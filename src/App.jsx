@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import './App.css';
 
-const API_URL = 'https://script.google.com/macros/s/AKfycbyUjOjEsMur_vjMjsSJXVJcZRHCIkDL1RSGXd4PX6Kb2recP1A5S-7rvy62alEBAGp7lA/exec';
+const API_URL =
+  'https://script.google.com/macros/s/AKfycbyUjOjEsMur_vjMjsSJXVJcZRHCIkDL1RSGXd4PX6Kb2recP1A5S-7rvy62alEBAGp7lA/exec';
 
 function App() {
   const [items, setItems] = useState([]);
@@ -13,6 +14,7 @@ function App() {
   const [onlyInStock, setOnlyInStock] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedItemInfo, setSelectedItemInfo] = useState(null);
 
   const [sortConfig, setSortConfig] = useState({
     key: '',
@@ -36,7 +38,6 @@ function App() {
         }
 
         const data = json.data || [];
-
         setItems(data);
 
         if (json.subcategories && json.subcategories.length > 0) {
@@ -148,6 +149,22 @@ function App() {
     return sortConfig.direction === 'asc' ? '↑' : '↓';
   };
 
+  const handleOpenModal = (event, item) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    setSelectedItemInfo({
+      stock: item.stock,
+      item_code: item.item_code,
+      item: item.item,
+      subcategory: item.subcategory
+    });
+  };
+
+  const handleCloseModal = () => {
+    setSelectedItemInfo(null);
+  };
+
   return (
     <div className="app">
       <nav className="navbar">
@@ -159,7 +176,7 @@ function App() {
           <button
             type="button"
             className="menu-button"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => setMenuOpen((current) => !current)}
             aria-label={menuOpen ? 'Cerrar filtros' : 'Abrir filtros'}
             aria-expanded={menuOpen}
           >
@@ -227,6 +244,9 @@ function App() {
               <table>
                 <thead>
                   <tr>
+                    <th className="info-col">
+                      Info
+                    </th>
                     <th>
                       <button
                         type="button"
@@ -247,7 +267,7 @@ function App() {
                       </button>
                     </th>
 
-                    <th>
+                    <th className="item-col">
                       <button
                         type="button"
                         className="sort-button"
@@ -257,7 +277,7 @@ function App() {
                       </button>
                     </th>
 
-                    <th>
+                    <th className="subcategory-col">
                       <button
                         type="button"
                         className="sort-button"
@@ -266,24 +286,59 @@ function App() {
                         Subcategoría <span>{getSortIcon('subcategory')}</span>
                       </button>
                     </th>
+
+                    
                   </tr>
                 </thead>
 
                 <tbody>
                   {sortedItems.map((item, index) => (
+                    
                     <tr key={`${item.item_id || item.item_code}-${index}`}>
+                      <td className="info-col">
+                        <button
+                          type="button"
+                          className="info-button"
+                          onClick={(event) => handleOpenModal(event, item)}
+                          style={{
+                            width: '30px',
+                            height: '30px',
+                            borderRadius: '50%',
+                            border: '1px solid #072e5b',
+                            background: '#ffffff',
+                            color: '#072e5b',
+                            fontWeight: 'bold',
+                            cursor: 'pointer',
+                            position: 'relative',
+                            zIndex: 20
+                          }}
+                        >
+                          i
+                        </button>
+                      </td>
                       <td className={Number(item.stock) <= 0 ? 'stock-zero' : 'stock'}>
                         {item.stock}
                       </td>
-                      <td className="code">{item.item_code}</td>
-                      <td>{item.item}</td>
-                      <td>{item.subcategory}</td>
+
+                      <td className="code">
+                        {item.item_code}
+                      </td>
+
+                      <td className="item-col item-cell" title={item.item}>
+                        {item.item}
+                      </td>
+
+                      <td className="subcategory-col">
+                        {item.subcategory}
+                      </td>
+
+                      
                     </tr>
                   ))}
 
                   {sortedItems.length === 0 && (
                     <tr>
-                      <td colSpan="4" className="empty">
+                      <td colSpan="5" className="empty">
                         No se encontraron perfiles con esos filtros.
                       </td>
                     </tr>
@@ -294,8 +349,115 @@ function App() {
           </>
         )}
       </main>
+
+      {selectedItemInfo !== null && (
+        <div
+          onClick={handleCloseModal}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 999999,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }}
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '460px',
+              background: '#ffffff',
+              borderRadius: '14px',
+              overflow: 'hidden',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.3)'
+            }}
+          >
+            <div
+              style={{
+                background: '#8b1c0e',
+                color: '#ffffff',
+                padding: '16px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}
+            >
+              <h2
+                style={{
+                  margin: 0,
+                  color: '#ffffff',
+                  fontSize: '18px'
+                }}
+              >
+                Detalle del perfil
+              </h2>
+
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#ffffff',
+                  fontSize: '30px',
+                  lineHeight: 1,
+                  cursor: 'pointer'
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div style={{ padding: '18px' }}>
+              <div style={modalRowStyle}>
+                <span style={modalLabelStyle}>Stock</span>
+                <strong style={modalValueStyle}>{selectedItemInfo.stock}</strong>
+              </div>
+
+              <div style={modalRowStyle}>
+                <span style={modalLabelStyle}>Código</span>
+                <strong style={modalValueStyle}>{selectedItemInfo.item_code}</strong>
+              </div>
+
+              <div style={modalRowStyle}>
+                <span style={modalLabelStyle}>Item</span>
+                <strong style={modalValueStyle}>{selectedItemInfo.item}</strong>
+              </div>
+
+              <div style={modalRowStyle}>
+                <span style={modalLabelStyle}>Subcategoría</span>
+                <strong style={modalValueStyle}>
+                  {selectedItemInfo.subcategory || '-'}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
+const modalRowStyle = {
+  display: 'grid',
+  gridTemplateColumns: '110px 1fr',
+  gap: '12px',
+  padding: '12px 0',
+  borderBottom: '1px solid #e5e7eb'
+};
+
+const modalLabelStyle = {
+  color: '#6b7280',
+  fontSize: '14px'
+};
+
+const modalValueStyle = {
+  color: '#111827',
+  fontSize: '14px',
+  wordBreak: 'break-word'
+};
 
 export default App;

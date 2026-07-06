@@ -25,9 +25,11 @@ body {
 /* NAVBAR */
 
 .navbar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 10;
+  left: 0;
+  right: 0;
+  z-index: 1000;
   background: #8b1c0e;
   color: white;
   padding: 14px 24px;
@@ -118,7 +120,7 @@ body {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 24px;
+  padding: 110px 24px 24px;
 }
 
 .summary {
@@ -229,6 +231,36 @@ th:nth-child(3) {
   color: #6b7280;
 }
 
+.info-col {
+  width: 70px;
+  min-width: 70px;
+  text-align: center;
+}
+
+.info-button {
+  pointer-events: auto;
+}
+
+@media (max-width: 1024px) {
+  .info-col {
+    display: table-cell;
+  }
+}
+
+@media (max-width: 600px) {
+  .item-col {
+    display: none;
+  }
+
+  .subcategory-col {
+    display: none;
+  }
+
+  .info-col {
+    display: table-cell;
+  }
+}
+
 /* TABLET Y TELÉFONO */
 
 @media (max-width: 1024px) {
@@ -272,7 +304,7 @@ th:nth-child(3) {
   }
 
   .content {
-    padding: 16px;
+    padding: 90px 16px 16px;
   }
 
   table {
